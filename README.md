@@ -17,6 +17,7 @@ design-patterns/
 │   ├── singleton/
 │   ├── factory/
 |   ├── abstractfactory/
+|   ├── prototype/
 │   └── builder/
 ├── structural/
 │   ├── adapter/
