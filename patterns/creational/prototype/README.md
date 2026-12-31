@@ -21,6 +21,25 @@ The Prototype Pattern is a creational design pattern that allows you to create n
 - **Concrete Prototype:** Implements the clone method to copy its instances.
 - **Client:** Uses the prototype to create new objects by cloning.
 
+## Structure
+```mermaid
+classDiagram
+    class Prototype~T~ {
+        <<interface>>
+        +clone() T
+    }
+    class DocumentTemplate {
+        +title: string
+        +body: string
+        +metadata: DocumentMetadata
+        +clone() DocumentTemplate
+    }
+    Prototype~DocumentTemplate~ <|.. DocumentTemplate
+```
+
+## Implementation
+- Code: [prototype.ts](./prototype.ts)
+
 ## When to Use
 - When object creation is resource-intensive (e.g., requires a complex computation or database access).
 - When the system should be independent of how its objects are created.

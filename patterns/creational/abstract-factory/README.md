@@ -24,6 +24,36 @@ The Abstract Factory Pattern is a creational design pattern that provides an int
 - **Concrete Products:** Implement the `Abstract Products` interfaces and represent the specific variants of the objects.  
 - **Client:** Uses the `Abstract Factory` to create objects without knowing their concrete classes.
 
+## Structure
+```mermaid
+classDiagram
+    class UIFactory {
+        <<interface>>
+        +createButton(label) Button
+        +createCheckbox(checked) Checkbox
+    }
+    class WindowsUIFactory
+    class MacOSUIFactory
+    class Button {
+        <<interface>>
+        +render() string
+    }
+    class Checkbox {
+        <<interface>>
+        +render() string
+        +isChecked() boolean
+    }
+    UIFactory <|.. WindowsUIFactory
+    UIFactory <|.. MacOSUIFactory
+    WindowsUIFactory ..> Button : creates
+    WindowsUIFactory ..> Checkbox : creates
+    MacOSUIFactory ..> Button : creates
+    MacOSUIFactory ..> Checkbox : creates
+```
+
+## Implementation
+- Code: [abstract-factory.ts](./abstract-factory.ts)
+
 ## When to Use  
 - When your application needs to create families of related or dependent objects that must work together.  
 - When you want to ensure consistency among objects in a family.  

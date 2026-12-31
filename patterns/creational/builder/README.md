@@ -22,6 +22,34 @@ The Builder Pattern is a creational design pattern that separates the constructi
 - **Product:** The complex object being constructed.  
 - **Director (Optional):** Oversees the construction process and enforces a specific order of construction steps.
 
+## Structure
+```mermaid
+classDiagram
+    class RequestBuilder {
+        <<interface>>
+        +setMethod(method) this
+        +setUrl(url) this
+        +addHeader(key, value) this
+        +addQueryParam(key, value) this
+        +setJsonBody(payload) this
+        +setTimeout(timeoutMs) this
+        +build() HttpRequest
+    }
+    class HttpRequestBuilder
+    class RequestDirector {
+        +createJsonPost(url, payload)$ HttpRequest
+    }
+    class HttpRequest {
+        <<interface>>
+    }
+    RequestBuilder <|.. HttpRequestBuilder
+    RequestDirector ..> HttpRequestBuilder : uses
+    HttpRequestBuilder ..> HttpRequest : builds
+```
+
+## Implementation
+- Code: [builder.ts](./builder.ts)
+
 ## When to Use  
 - When the object being constructed has many parameters, especially optional ones, leading to readability and maintainability issues.  
 - When the construction process involves several steps that need to be executed in a specific sequence.  

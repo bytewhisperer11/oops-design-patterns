@@ -1,0 +1,15 @@
+{
+  "name": "oops-design-patterns",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Object-oriented design patterns notes, Mermaid diagrams, and TypeScript implementations.",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "^6.0.0"
+  },
+  "license": "MIT"
+}

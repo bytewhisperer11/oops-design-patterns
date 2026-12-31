@@ -1,44 +1,68 @@
 # Design Patterns
 
-This repository contains examples and notes for **design patterns**. It is aimed at helping developers understand, apply, and practice design patterns in real-world scenarios.
+This repository contains notes, Mermaid diagrams, and TypeScript implementations for **object-oriented design patterns**. It is aimed at helping developers learn, apply, and prepare for interviews using practical examples.
 
 ---
 
 ## 🚀 Features
-- **Beginner-Friendly**: Simple explanations for each pattern without unnecessary complexity.
-- **Organized Structure**: Patterns are categorized into **Creational**, **Structural**, and **Behavioral** groups.
+- **Beginner & Interview Friendly**: Concise notes with intent, trade-offs, UML diagrams, and interview prep prompts.
+- **TypeScript Examples**: Each pattern includes a strict TypeScript implementation.
+- **Organized Structure**: Co-located `README.md` and `.ts` files inside `patterns/<category>/<pattern>/`.
+
 ---
 
 ## 📂 Repository Structure
 
 ```plaintext
-design-patterns/
-├── creational/
-│   ├── singleton/
-│   ├── factory/
-|   ├── abstractfactory/
-|   ├── prototype/
-│   └── builder/
-├── structural/
-│   ├── adapter/
-│   ├── bridge/
-│   └── decorator/
-└── behavioral/
-    ├── strategy/
-    ├── observer/
-    └── state/
+oops-design-patterns/
+├── .github/
+│   └── ISSUE_TEMPLATE/
+│       └── feature_request.md
+├── docs/
+│   ├── cheat-sheet.md
+│   └── references.md
+├── patterns/
+│   └── creational/
+│       ├── abstract-factory/
+│       │   ├── README.md
+│       │   └── abstract-factory.ts
+│       ├── builder/
+│       │   ├── README.md
+│       │   └── builder.ts
+│       ├── factory-method/
+│       │   ├── README.md
+│       │   └── factory-method.ts
+│       ├── prototype/
+│       │   ├── README.md
+│       │   └── prototype.ts
+│       └── singleton/
+│           ├── README.md
+│           └── singleton.ts
+├── Resources/
+│   └── GoF.pdf
+├── index.html
+├── package.json
+├── tsconfig.json
+├── .gitignore
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+├── LICENSE
+├── README.md
+└── SECURITY.md
 ```
-
-Each folder contains:
-- **README.md**: Explanation and use case for the pattern.
 
 ---
 
-## 🎯 Goals
+## 📖 Checked-In Patterns
 
-- **Learn**: Deepen your understanding of design patterns.
-- **Practice**: Write in your prefered language following best practices.
-- **Apply**: Integrate patterns into your projects effectively.
+### Creational Patterns
+- [Abstract Factory](patterns/creational/abstract-factory/)
+- [Builder](patterns/creational/builder/)
+- [Factory Method](patterns/creational/factory-method/)
+- [Prototype](patterns/creational/prototype/)
+- [Singleton](patterns/creational/singleton/)
+
+See the [Cheat Sheet](docs/cheat-sheet.md) for a quick side-by-side comparison and [References](docs/references.md) for further reading.
 
 ---
 
@@ -46,36 +70,24 @@ Each folder contains:
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/bytewhisperer11/design-pattern
-   cd design-pattern
+   git clone https://github.com/bytewhisperer11/oops-design-patterns.git
+   cd oops-design-patterns
    ```
-2. Navigate to a specific pattern folder to review the code and explanation.
-
----
-
-## 📖 List of Patterns
-
-### Creational Patterns
-- Singleton
-- Factory
-- Builder
-
-### Structural Patterns
-- Adapter
-- Bridge
-- Decorator
-
-### Behavioral Patterns
-- Strategy
-- Observer
-- State
+2. Install dev dependencies (TypeScript):
+   ```bash
+   npm install
+   ```
+3. Type-check and build:
+   ```bash
+   npm run typecheck
+   npm run build
+   ```
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome!  
-If you have an idea for improvement or a new pattern to add, feel free to fork the repository and submit a pull request.
+Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for folder conventions and workflow guidelines.
 
 ---
 
@@ -94,5 +106,4 @@ For questions or suggestions, feel free to reach out:
 
 ## 🚧 Work in Progress
 
-This repository is a **work in progress**. New patterns, examples, and notes are being added every now and then.  
-**Keep following to stay updated!**
+New **Structural** and **Behavioral** patterns will be added under `patterns/` as they are implemented.

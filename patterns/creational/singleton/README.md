@@ -20,6 +20,23 @@ The Singleton Pattern is a creational design pattern that ensures a class has on
 - **Instance:** The single instance of the class, created lazily when required.
 - **Static Access Method:** A method, typically static, that returns the single instance of the class.
 
+## Structure
+```mermaid
+classDiagram
+    class AppConfig {
+        -instance$ AppConfig
+        -settings: Map~string, string~
+        -AppConfig()
+        +getInstance()$ AppConfig
+        +set(key, value) void
+        +get(key) string
+        +clear() void
+    }
+```
+
+## Implementation
+- Code: [singleton.ts](./singleton.ts)
+
 ## When to Use
 - When you need to ensure that only one instance of a class exists, such as for managing shared resources like database connections, logging, or configuration settings.
 - When the overhead of creating and managing multiple instances is unnecessary and undesirable.
