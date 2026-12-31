@@ -489,6 +489,229 @@
             border-radius: 2px;
         }
 
+        /* Animated demo stage */
+        .anim-wrap {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .anim-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .anim-step-text {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-left: 4px;
+        }
+
+        .anim-progress {
+            width: 100%;
+            height: 3px;
+            background: var(--surface-2);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .anim-progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--mustard);
+            transition: width 0.2s linear;
+        }
+
+        .anim-progress-fill.running {
+            transition: width 2.4s linear;
+            width: 100%;
+        }
+
+        .anim-stage {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .anim-caption {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            border-left: 3px solid var(--mustard);
+            padding-left: 12px;
+        }
+
+        .anim-caption-title {
+            font-size: 0.96rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .anim-caption-sub {
+            font-family: var(--mono);
+            font-size: 0.82rem;
+            color: var(--muted);
+        }
+
+        .anim-flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: stretch;
+            gap: 10px;
+        }
+
+        .anim-node {
+            flex: 1;
+            min-width: 145px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            opacity: 0.42;
+            transform: translateY(2px);
+            transition: opacity 0.35s ease, border-color 0.35s ease, background 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .anim-node.seen {
+            opacity: 0.82;
+            transform: translateY(0);
+        }
+
+        .anim-node.active {
+            opacity: 1;
+            border-color: var(--mustard);
+            background: var(--mustard-soft);
+            transform: translateY(-2px);
+            box-shadow: 0 0 0 1px var(--mustard-border);
+        }
+
+        .anim-node-role {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+        }
+
+        .anim-node.active .anim-node-role {
+            color: var(--mustard);
+        }
+
+        .anim-node-name {
+            font-family: var(--mono);
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--text);
+        }
+
+        .anim-node-body {
+            font-family: var(--mono);
+            font-size: 0.78rem;
+            color: var(--muted);
+            white-space: pre-wrap;
+        }
+
+        .anim-arrow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            color: var(--border);
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            gap: 2px;
+            transition: color 0.35s ease;
+        }
+
+        .anim-arrow.active {
+            color: var(--mustard);
+        }
+
+        .anim-arrow-glyph {
+            font-size: 1.1rem;
+            line-height: 1;
+        }
+
+        .anim-arrow.active .anim-arrow-glyph {
+            animation: arrowPulse 0.9s ease-in-out infinite;
+        }
+
+        @keyframes arrowPulse {
+            0%, 100% { transform: translateX(0); opacity: 0.75; }
+            50% { transform: translateX(4px); opacity: 1; }
+        }
+
+        .anim-output-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 36px;
+            align-items: center;
+        }
+
+        .anim-token {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--text);
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            animation: tokenIn 0.35s ease;
+        }
+
+        .anim-token.highlight {
+            border-color: var(--mustard-border);
+            background: var(--mustard-soft);
+            color: var(--mustard-hover);
+        }
+
+        @keyframes tokenIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .anim-dots {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .anim-dot {
+            background: var(--surface-2);
+            border: 1px solid var(--border);
+            color: var(--muted);
+            border-radius: 4px;
+            padding: 4px 10px;
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+        }
+
+        .anim-dot:hover {
+            border-color: var(--mustard-border);
+            color: var(--text);
+        }
+
+        .anim-dot.active {
+            background: var(--mustard-soft);
+            border-color: var(--mustard);
+            color: var(--mustard-hover);
+            font-weight: 700;
+        }
+
         .site-footer {
             margin-top: 40px;
             padding-top: 16px;
@@ -951,7 +1174,15 @@ const prototypeState = {
 };
 
 let activePatternId = getInitialPatternId();
-let activeTab = "try";
+let activeTab = "animate";
+let animTimer = null;
+
+function stopAnimation() {
+    if (animTimer !== null) {
+        clearTimeout(animTimer);
+        animTimer = null;
+    }
+}
 
 function getInitialPatternId() {
     const hash = window.location.hash.replace("#", "");
@@ -993,6 +1224,7 @@ function renderSidebar() {
 }
 
 function renderPattern() {
+    stopAnimation();
     const p = PATTERNS.find((item) => item.id === activePatternId) || PATTERNS[0];
     const view = document.getElementById("pattern-view");
 
@@ -1007,10 +1239,13 @@ function renderPattern() {
         <p class="pattern-summary">${escapeHtml(p.summary)}</p>
 
         <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn ${activeTab === "animate" ? "active" : ""}" data-tab="animate">Animated Demo</button>
             <button type="button" class="tab-btn ${activeTab === "try" ? "active" : ""}" data-tab="try">Interactive Demo</button>
             <button type="button" class="tab-btn ${activeTab === "overview" ? "active" : ""}" data-tab="overview">Overview</button>
             <button type="button" class="tab-btn ${activeTab === "code" ? "active" : ""}" data-tab="code">TypeScript</button>
         </div>
+
+        <section class="panel ${activeTab === "animate" ? "active" : ""}" id="panel-animate"></section>
 
         <section class="panel ${activeTab === "try" ? "active" : ""}" id="panel-try"></section>
 
@@ -1070,7 +1305,532 @@ function renderPattern() {
         });
     }
 
+    if (activeTab === "animate") {
+        mountAnimation(p.id, document.getElementById("panel-animate"));
+    }
     mountLab(p.id, document.getElementById("panel-try"));
+}
+
+const ANIMATIONS = {
+    "abstract-factory": [
+        {
+            label: "Client call",
+            title: "Client depends only on UIFactory",
+            sub: "renderDialog(factory, \"Save\", true)",
+            nodes: [
+                { role: "Client", name: "renderDialog()", body: "knows UIFactory only", state: "active" },
+                { role: "Factory", name: "UIFactory", body: "createButton()\ncreateCheckbox()", state: "idle" },
+                { role: "Family", name: "UI Products", body: "waiting...", state: "idle" }
+            ],
+            arrows: ["active", "idle"],
+            tokens: [{ text: "No concrete class names in client code" }]
+        },
+        {
+            label: "Windows factory",
+            title: "Inject WindowsUIFactory",
+            sub: "factory = new WindowsUIFactory()",
+            nodes: [
+                { role: "Client", name: "renderDialog()", body: "calls factory methods", state: "seen" },
+                { role: "Concrete Factory", name: "WindowsUIFactory", body: "produces Windows family", state: "active" },
+                { role: "Family", name: "Windows Controls", body: "preparing pair...", state: "idle" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "Family selected: Windows", highlight: true }]
+        },
+        {
+            label: "Windows output",
+            title: "Consistent Windows family created",
+            sub: "button & checkbox share the same theme",
+            nodes: [
+                { role: "Client", name: "renderDialog()", body: "receives Button + Checkbox", state: "seen" },
+                { role: "Concrete Factory", name: "WindowsUIFactory", body: "done", state: "seen" },
+                { role: "Products", name: "Windows Family", body: "compatible pair", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [
+                { text: "[Windows Button: Save]", highlight: true },
+                { text: "[Windows Checkbox: x]", highlight: true }
+            ]
+        },
+        {
+            label: "Swap factory",
+            title: "Swap to MacOSUIFactory — zero client changes",
+            sub: "factory = new MacOSUIFactory()",
+            nodes: [
+                { role: "Client", name: "renderDialog()", body: "same function unchanged", state: "seen" },
+                { role: "Concrete Factory", name: "MacOSUIFactory", body: "produces macOS family", state: "active" },
+                { role: "Family", name: "macOS Controls", body: "preparing pair...", state: "idle" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "Family switched: macOS", highlight: true }]
+        },
+        {
+            label: "macOS output",
+            title: "Consistent macOS family created",
+            sub: "all controls switch together cleanly",
+            nodes: [
+                { role: "Client", name: "renderDialog()", body: "receives Button + Checkbox", state: "seen" },
+                { role: "Concrete Factory", name: "MacOSUIFactory", body: "done", state: "seen" },
+                { role: "Products", name: "macOS Family", body: "compatible pair", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [
+                { text: "(macOS Button: Save)", highlight: true },
+                { text: "(macOS Checkbox: ✓)", highlight: true }
+            ]
+        }
+    ],
+    "builder": [
+        {
+            label: "Start builder",
+            title: "Create an empty HttpRequestBuilder",
+            sub: "const b = new HttpRequestBuilder()",
+            nodes: [
+                { role: "Builder", name: "HttpRequestBuilder", body: "method: GET\ntimeout: 5000", state: "active" },
+                { role: "Product", name: "HttpRequest", body: "not built yet", state: "idle" }
+            ],
+            arrows: ["idle"],
+            tokens: [{ text: "defaults loaded" }]
+        },
+        {
+            label: "Method & URL",
+            title: "Configure method and target URL",
+            sub: ".setMethod(\"POST\").setUrl(\"https://api.example.com/users\")",
+            nodes: [
+                { role: "Builder", name: "HttpRequestBuilder", body: "method: POST\nurl: /users", state: "active" },
+                { role: "Product", name: "HttpRequest", body: "assembling...", state: "idle" }
+            ],
+            arrows: ["active"],
+            tokens: [
+                { text: "method: POST", highlight: true },
+                { text: "url: /users", highlight: true }
+            ]
+        },
+        {
+            label: "Headers & JSON",
+            title: "Attach JSON payload and Content-Type header",
+            sub: ".setJsonBody({ name: \"Ada\" })",
+            nodes: [
+                { role: "Builder", name: "HttpRequestBuilder", body: "Content-Type: application/json\nbody: {\"name\":\"Ada\"}", state: "active" },
+                { role: "Product", name: "HttpRequest", body: "assembling...", state: "idle" }
+            ],
+            arrows: ["active"],
+            tokens: [
+                { text: "method: POST" },
+                { text: "url: /users" },
+                { text: "body: {\"name\":\"Ada\"}", highlight: true }
+            ]
+        },
+        {
+            label: "Timeout",
+            title: "Validate and set timeout",
+            sub: ".setTimeout(10000) // must be > 0",
+            nodes: [
+                { role: "Builder", name: "HttpRequestBuilder", body: "timeoutMs: 10000 (valid)", state: "active" },
+                { role: "Product", name: "HttpRequest", body: "ready to seal", state: "idle" }
+            ],
+            arrows: ["active"],
+            tokens: [
+                { text: "method: POST" },
+                { text: "url: /users" },
+                { text: "body: {\"name\":\"Ada\"}" },
+                { text: "timeoutMs: 10000", highlight: true }
+            ]
+        },
+        {
+            label: "build()",
+            title: "build() validates and returns the immutable request",
+            sub: "const req = builder.build()",
+            nodes: [
+                { role: "Builder", name: "HttpRequestBuilder", body: "sealed", state: "seen" },
+                { role: "Product", name: "HttpRequest", body: "readonly object ready", state: "active" }
+            ],
+            arrows: ["seen"],
+            tokens: [
+                { text: "Immutable HttpRequest returned", highlight: true }
+            ]
+        }
+    ],
+    "factory-method": [
+        {
+            label: "Base workflow",
+            title: "NotificationService.notify() runs shared logic",
+            sub: "protected abstract createNotification(): Notification",
+            nodes: [
+                { role: "Base Creator", name: "NotificationService", body: "notify(to, msg)", state: "active" },
+                { role: "Subclass", name: "Concrete Creator", body: "chooses product", state: "idle" },
+                { role: "Product", name: "Notification", body: "send(to, msg)", state: "idle" }
+            ],
+            arrows: ["active", "idle"],
+            tokens: [{ text: "Instantiation deferred to subclasses" }]
+        },
+        {
+            label: "Email subclass",
+            title: "EmailNotificationService overrides factory method",
+            sub: "createNotification() -> new EmailNotification()",
+            nodes: [
+                { role: "Base Creator", name: "NotificationService", body: "calls createNotification()", state: "seen" },
+                { role: "Concrete Creator", name: "EmailNotificationService", body: "new EmailNotification()", state: "active" },
+                { role: "Product", name: "EmailNotification", body: "pending...", state: "idle" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "EmailNotification created", highlight: true }]
+        },
+        {
+            label: "Email sent",
+            title: "Base class sends through Notification interface",
+            sub: "notification.send(\"ada@example.com\", \"Welcome!\")",
+            nodes: [
+                { role: "Base Creator", name: "NotificationService", body: "done", state: "seen" },
+                { role: "Concrete Creator", name: "EmailNotificationService", body: "done", state: "seen" },
+                { role: "Product", name: "EmailNotification", body: "sent", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "Email sent to ada@example.com: Welcome!", highlight: true }]
+        },
+        {
+            label: "SMS subclass",
+            title: "Swap subclass to SmsNotificationService",
+            sub: "createNotification() -> new SmsNotification()",
+            nodes: [
+                { role: "Base Creator", name: "NotificationService", body: "same notify() workflow", state: "seen" },
+                { role: "Concrete Creator", name: "SmsNotificationService", body: "new SmsNotification()", state: "active" },
+                { role: "Product", name: "SmsNotification", body: "pending...", state: "idle" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "SmsNotification created", highlight: true }]
+        },
+        {
+            label: "SMS sent",
+            title: "New channel works without editing base class",
+            sub: "notification.send(\"+1-555-0100\", \"Code: 1234\")",
+            nodes: [
+                { role: "Base Creator", name: "NotificationService", body: "done", state: "seen" },
+                { role: "Concrete Creator", name: "SmsNotificationService", body: "done", state: "seen" },
+                { role: "Product", name: "SmsNotification", body: "sent", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "SMS sent to +1-555-0100: Code: 1234", highlight: true }]
+        }
+    ],
+    "prototype": [
+        {
+            label: "Original object",
+            title: "Start with a configured DocumentTemplate",
+            sub: "title: \"RFC Template\", tags: [\"design\", \"rfc\"]",
+            nodes: [
+                { role: "Prototype", name: "original", body: "title: RFC Template\ntags: [design, rfc]", state: "active" },
+                { role: "Clone", name: "copy", body: "not created yet", state: "idle" }
+            ],
+            arrows: ["idle"],
+            tokens: [{ text: "Existing instance ready to clone" }]
+        },
+        {
+            label: "Call clone()",
+            title: "original.clone() copies fields and nested arrays",
+            sub: "tags: [...this.metadata.tags] // deep copy",
+            nodes: [
+                { role: "Prototype", name: "original", body: "title: RFC Template\ntags: [design, rfc]", state: "seen" },
+                { role: "Clone", name: "copy", body: "cloning nested tags[]...", state: "active" }
+            ],
+            arrows: ["active"],
+            tokens: [{ text: "New instance allocated with copied tags[]", highlight: true }]
+        },
+        {
+            label: "Mutate clone",
+            title: "Modify the clone's title and tags array",
+            sub: "copy.title = \"RFC-001\"; copy.metadata.tags.push(\"auth\")",
+            nodes: [
+                { role: "Prototype", name: "original", body: "title: RFC Template\ntags: [design, rfc]", state: "seen" },
+                { role: "Clone", name: "copy", body: "title: RFC-001\ntags: [design, rfc, auth]", state: "active" }
+            ],
+            arrows: ["seen"],
+            tokens: [
+                { text: "copy mutated: + \"auth\"", highlight: true }
+            ]
+        },
+        {
+            label: "Verify isolation",
+            title: "Original remains completely untouched",
+            sub: "original !== copy && original.tags !== copy.tags",
+            nodes: [
+                { role: "Prototype (safe)", name: "original", body: "tags: [design, rfc]", state: "active" },
+                { role: "Clone (independent)", name: "copy", body: "tags: [design, rfc, auth]", state: "active" }
+            ],
+            arrows: ["seen"],
+            tokens: [
+                { text: "original untouched", highlight: true },
+                { text: "deep clone verified", highlight: true }
+            ]
+        }
+    ],
+    "singleton": [
+        {
+            label: "Caller A calls",
+            title: "Caller A requests AppConfig.getInstance()",
+            sub: "instance is undefined -> lazy creation runs",
+            nodes: [
+                { role: "Caller A", name: "callerA", body: "getInstance()", state: "active" },
+                { role: "Singleton #1", name: "AppConfig", body: "creating once...", state: "idle" },
+                { role: "Caller B", name: "callerB", body: "waiting...", state: "idle" }
+            ],
+            arrows: ["active", "idle"],
+            tokens: [{ text: "Private constructor blocks direct `new AppConfig()`" }]
+        },
+        {
+            label: "Instance created",
+            title: "Caller A stores shared config state",
+            sub: "callerA.set(\"env\", \"production\")",
+            nodes: [
+                { role: "Caller A", name: "callerA", body: "set(env, production)", state: "seen" },
+                { role: "Singleton #1", name: "AppConfig", body: "env: \"production\"", state: "active" },
+                { role: "Caller B", name: "callerB", body: "waiting...", state: "idle" }
+            ],
+            arrows: ["seen", "idle"],
+            tokens: [{ text: "Singleton #1 stores env = \"production\"", highlight: true }]
+        },
+        {
+            label: "Caller B calls",
+            title: "Caller B requests AppConfig.getInstance()",
+            sub: "existing Singleton #1 is returned — no new object",
+            nodes: [
+                { role: "Caller A", name: "callerA", body: "points to #1", state: "seen" },
+                { role: "Singleton #1", name: "AppConfig", body: "reusing #1", state: "active" },
+                { role: "Caller B", name: "callerB", body: "getInstance()", state: "active" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "No second instance created", highlight: true }]
+        },
+        {
+            label: "Shared state",
+            title: "Both callers observe the exact same instance",
+            sub: "callerA === callerB -> true",
+            nodes: [
+                { role: "Caller A", name: "callerA", body: "ref -> #1", state: "active" },
+                { role: "Singleton #1", name: "AppConfig", body: "env: \"production\"", state: "active" },
+                { role: "Caller B", name: "callerB", body: "get(\"env\") -> \"production\"", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [
+                { text: "callerA === callerB: true", highlight: true },
+                { text: "shared state synced", highlight: true }
+            ]
+        }
+    ],
+    "adapter": [
+        {
+            label: "Client call",
+            title: "Client expects PaymentProcessor.pay(dollars)",
+            sub: "checkout(processor, 19.99)",
+            nodes: [
+                { role: "Client", name: "checkout()", body: "pay(19.99)", state: "active" },
+                { role: "Adapter", name: "LegacyPaymentAdapter", body: "implements PaymentProcessor", state: "idle" },
+                { role: "Adaptee", name: "LegacyPaymentGateway", body: "expects chargeCents()", state: "idle" }
+            ],
+            arrows: ["active", "idle"],
+            tokens: [{ text: "Interface mismatch: dollars vs cents" }]
+        },
+        {
+            label: "Translate call",
+            title: "Adapter validates and converts dollars to cents",
+            sub: "Math.round(19.99 * 100) -> 1999 cents",
+            nodes: [
+                { role: "Client", name: "checkout()", body: "waiting...", state: "seen" },
+                { role: "Adapter", name: "LegacyPaymentAdapter", body: "$19.99 -> 1999 cents", state: "active" },
+                { role: "Adaptee", name: "LegacyPaymentGateway", body: "waiting...", state: "idle" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "Translated: 19.99 -> 1999", highlight: true }]
+        },
+        {
+            label: "Legacy call",
+            title: "Adapter delegates to LegacyPaymentGateway",
+            sub: "gateway.chargeCents(1999)",
+            nodes: [
+                { role: "Client", name: "checkout()", body: "waiting...", state: "seen" },
+                { role: "Adapter", name: "LegacyPaymentAdapter", body: "delegates call", state: "seen" },
+                { role: "Adaptee", name: "LegacyPaymentGateway", body: "chargeCents(1999)", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "Charged 1999 cents via LegacyPaymentGateway", highlight: true }]
+        },
+        {
+            label: "Clean boundary",
+            title: "Client and legacy code stay untouched",
+            sub: "translation lives in one reusable adapter class",
+            nodes: [
+                { role: "Client", name: "checkout()", body: "unchanged", state: "active" },
+                { role: "Adapter", name: "LegacyPaymentAdapter", body: "isolates translation", state: "active" },
+                { role: "Adaptee", name: "LegacyPaymentGateway", body: "unchanged", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "Zero changes to client or legacy library", highlight: true }]
+        }
+    ],
+    "strategy": [
+        {
+            label: "Context setup",
+            title: "PriceCalculator delegates pricing to DiscountStrategy",
+            sub: "order amount: 200",
+            nodes: [
+                { role: "Context", name: "PriceCalculator", body: "calculate(200)", state: "active" },
+                { role: "Strategy Slot", name: "DiscountStrategy", body: "swappable at runtime", state: "idle" },
+                { role: "Result", name: "Final Total", body: "pending...", state: "idle" }
+            ],
+            arrows: ["active", "idle"],
+            tokens: [{ text: "No if/else branches in PriceCalculator" }]
+        },
+        {
+            label: "NoDiscount",
+            title: "Plug in NoDiscount strategy",
+            sub: "calculator.setStrategy(new NoDiscount())",
+            nodes: [
+                { role: "Context", name: "PriceCalculator", body: "delegates 200", state: "seen" },
+                { role: "Active Strategy", name: "NoDiscount", body: "apply(200) -> 200", state: "active" },
+                { role: "Result", name: "Final Total", body: "200.00", state: "active" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "NoDiscount -> 200.00", highlight: true }]
+        },
+        {
+            label: "Percentage (15%)",
+            title: "Swap to PercentageDiscount(15) at runtime",
+            sub: "calculator.setStrategy(new PercentageDiscount(15))",
+            nodes: [
+                { role: "Context", name: "PriceCalculator", body: "delegates 200", state: "seen" },
+                { role: "Active Strategy", name: "PercentageDiscount(15)", body: "200 * (1 - 0.15)", state: "active" },
+                { role: "Result", name: "Final Total", body: "170.00", state: "active" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "PercentageDiscount(15) -> 170.00", highlight: true }]
+        },
+        {
+            label: "Flat ($40)",
+            title: "Swap to FlatDiscount(40) at runtime",
+            sub: "calculator.setStrategy(new FlatDiscount(40))",
+            nodes: [
+                { role: "Context", name: "PriceCalculator", body: "delegates 200", state: "seen" },
+                { role: "Active Strategy", name: "FlatDiscount(40)", body: "max(0, 200 - 40)", state: "active" },
+                { role: "Result", name: "Final Total", body: "160.00", state: "active" }
+            ],
+            arrows: ["seen", "active"],
+            tokens: [{ text: "FlatDiscount(40) -> 160.00", highlight: true }]
+        }
+    ]
+};
+
+function mountAnimation(id, container) {
+    const steps = ANIMATIONS[id];
+    if (!steps || !container) return;
+
+    let stepIndex = 0;
+    let playing = true;
+    const STEP_MS = 2400;
+
+    container.innerHTML = `
+        <div class="anim-wrap">
+            <div class="anim-toolbar">
+                <button type="button" class="btn" id="anim-toggle-btn">Pause</button>
+                <button type="button" class="btn-ghost" id="anim-replay-btn">Replay</button>
+                <span class="anim-step-text" id="anim-step-text"></span>
+            </div>
+            <div class="anim-progress">
+                <div class="anim-progress-fill" id="anim-progress-fill"></div>
+            </div>
+            <div class="anim-stage">
+                <div class="anim-caption">
+                    <div class="anim-caption-title" id="anim-caption-title"></div>
+                    <div class="anim-caption-sub" id="anim-caption-sub"></div>
+                </div>
+                <div class="anim-flow" id="anim-flow"></div>
+                <div class="anim-output-row" id="anim-output-row"></div>
+            </div>
+            <div class="anim-dots" id="anim-dots"></div>
+        </div>
+    `;
+
+    const toggleBtn = document.getElementById("anim-toggle-btn");
+    const replayBtn = document.getElementById("anim-replay-btn");
+    const stepText = document.getElementById("anim-step-text");
+    const progressFill = document.getElementById("anim-progress-fill");
+    const captionTitle = document.getElementById("anim-caption-title");
+    const captionSub = document.getElementById("anim-caption-sub");
+    const flowEl = document.getElementById("anim-flow");
+    const outputEl = document.getElementById("anim-output-row");
+    const dotsEl = document.getElementById("anim-dots");
+
+    const scheduleNext = () => {
+        stopAnimation();
+        if (!playing) return;
+        animTimer = setTimeout(() => {
+            stepIndex = (stepIndex + 1) % steps.length;
+            renderFrame();
+        }, STEP_MS);
+    };
+
+    const renderFrame = () => {
+        const s = steps[stepIndex];
+        toggleBtn.textContent = playing ? "Pause" : "Play";
+        stepText.textContent = `Step ${stepIndex + 1} / ${steps.length} — ${s.label}`;
+        captionTitle.textContent = s.title;
+        captionSub.textContent = s.sub;
+
+        let flowHtml = "";
+        s.nodes.forEach((node, idx) => {
+            flowHtml += `
+                <div class="anim-node ${node.state}">
+                    <div class="anim-node-role">${escapeHtml(node.role)}</div>
+                    <div class="anim-node-name">${escapeHtml(node.name)}</div>
+                    <div class="anim-node-body">${escapeHtml(node.body)}</div>
+                </div>
+            `;
+            if (idx < s.nodes.length - 1) {
+                const arrowState = s.arrows[idx] || "idle";
+                flowHtml += `
+                    <div class="anim-arrow ${arrowState}">
+                        <span class="anim-arrow-glyph">&rarr;</span>
+                    </div>
+                `;
+            }
+        });
+        flowEl.innerHTML = flowHtml;
+
+        outputEl.innerHTML = (s.tokens || [])
+            .map((t) => `<span class="anim-token ${t.highlight ? "highlight" : ""}">${escapeHtml(t.text)}</span>`)
+            .join("");
+
+        dotsEl.innerHTML = steps
+            .map((item, idx) => `<button type="button" class="anim-dot ${idx === stepIndex ? "active" : ""}" data-step="${idx}">${idx + 1}. ${escapeHtml(item.label)}</button>`)
+            .join("");
+
+        dotsEl.querySelectorAll(".anim-dot").forEach((dot) => {
+            dot.addEventListener("click", () => {
+                stepIndex = Number(dot.dataset.step);
+                renderFrame();
+            });
+        });
+
+        progressFill.classList.remove("running");
+        void progressFill.offsetWidth;
+        if (playing) {
+            progressFill.classList.add("running");
+        }
+
+        scheduleNext();
+    };
+
+    toggleBtn.addEventListener("click", () => {
+        playing = !playing;
+        renderFrame();
+    });
+
+    replayBtn.addEventListener("click", () => {
+        stepIndex = 0;
+        playing = true;
+        renderFrame();
+    });
+
+    renderFrame();
 }
 
 function mountLab(id, container) {
