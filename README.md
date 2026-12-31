@@ -42,16 +42,16 @@ flowchart TD
     DP --> S["Structural (1/7) - Object composition"]
     DP --> B["Behavioral (2/11) - Object communication"]
 
-    C --> C1["Abstract Factory (done)"]
-    C --> C2["Builder (done)"]
-    C --> C3["Factory Method (done)"]
-    C --> C4["Prototype (done)"]
-    C --> C5["Singleton (done)"]
+    C --> C1["Abstract Factory"]
+    C --> C2["Builder"]
+    C --> C3["Factory Method"]
+    C --> C4["Prototype"]
+    C --> C5["Singleton"]
 
-    S --> S1["Adapter (done)"]
+    S --> S1["Adapter"]
 
-    B --> B1["Observer (done)"]
-    B --> B2["Strategy (done)"]
+    B --> B1["Observer"]
+    B --> B2["Strategy"]
 ```
 
 ### Creational (Object Creation)
