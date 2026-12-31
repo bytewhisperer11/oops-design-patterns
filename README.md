@@ -1,11 +1,8 @@
 # Design Patterns
 
-Notes, Mermaid diagrams, and TypeScript implementations for **object-oriented design patterns** (Gang of Four), aimed at helping developers learn, apply, and prepare for interviews.
+This repository is a personal reference for the 23 Gang of Four (GoF) object-oriented design patterns. Each checked-in pattern pairs concise study notes and a Mermaid class diagram with a standalone TypeScript implementation.
 
 ---
-
-## About
-This repository is a personal reference for the 23 Gang of Four (GoF) object-oriented design patterns. Each checked-in pattern pairs concise study notes and a Mermaid class diagram with a standalone TypeScript implementation.
 
 ## Who It's For
 - Developers learning OOP design patterns from scratch
@@ -13,8 +10,8 @@ This repository is a personal reference for the 23 Gang of Four (GoF) object-ori
 - Anyone looking for minimal, readable TypeScript examples without framework boilerplate
 
 ## How to Use
-1. New to OOP or UML? Start with [Prerequisites](prerequisites/) for a quick refresher on OOP pillars, SOLID, and class relationships.
-2. Use the **Pattern Hierarchy** below to see the three GoF categories and which patterns are currently available.
+1. Review the **Prerequisites** below if you want a refresher on OOP, SOLID, or UML diagrams.
+2. Use the **Pattern Hierarchy** to see the three GoF categories and which patterns are currently checked in.
 3. Open a checked-in pattern folder under `patterns/<category>/<pattern>/` to read:
    - `README.md` — definition, intent, problem/solution, Mermaid diagram, trade-offs, and interview prep prompts
    - `<pattern>.ts` — strict TypeScript implementation demonstrating the pattern
@@ -27,20 +24,33 @@ This repository is a personal reference for the 23 Gang of Four (GoF) object-ori
 
 ---
 
+## Prerequisites
+
+Start with [prerequisites/README.md](prerequisites/) for the recommended reading order and readiness check:
+- [OOP Pillars](prerequisites/oop-pillars.md) — encapsulation, abstraction, inheritance, and polymorphism
+- [SOLID Principles](prerequisites/solid-principles.md) — SRP, OCP, LSP, ISP, and DIP mapped to GoF patterns
+- [Class Relationships & UML](prerequisites/relationships-and-uml.md) — Mermaid class diagram arrows and composition over inheritance
+
+---
+
 ## Pattern Hierarchy
 
 ```mermaid
 flowchart TD
     DP["GoF Design Patterns (23)"]
-    DP --> C["Creational (5) - Object creation"]
-    DP --> S["Structural (7) - Object composition"]
-    DP --> B["Behavioral (11) - Object communication"]
+    DP --> C["Creational (5/5) - Object creation"]
+    DP --> S["Structural (1/7) - Object composition"]
+    DP --> B["Behavioral (1/11) - Object communication"]
 
     C --> C1["Abstract Factory (done)"]
     C --> C2["Builder (done)"]
     C --> C3["Factory Method (done)"]
     C --> C4["Prototype (done)"]
     C --> C5["Singleton (done)"]
+
+    S --> S1["Adapter (done)"]
+
+    B --> B1["Strategy (done)"]
 ```
 
 ### Creational (Object Creation)
@@ -51,7 +61,7 @@ flowchart TD
 - [x] [Singleton](patterns/creational/singleton/) — ensure a class has only one instance with global access
 
 ### Structural (Object Composition)
-- [ ] Adapter — make incompatible interfaces work together
+- [x] [Adapter](patterns/structural/adapter/) — make incompatible interfaces work together
 - [ ] Bridge — decouple abstraction from implementation
 - [ ] Composite — compose objects into tree structures
 - [ ] Decorator — attach responsibilities to objects dynamically
@@ -68,7 +78,7 @@ flowchart TD
 - [ ] Memento — capture and restore an object's internal state
 - [ ] Observer — notify dependents automatically when state changes
 - [ ] State — alter behavior when internal state changes
-- [ ] Strategy — make a family of algorithms interchangeable
+- [x] [Strategy](patterns/behavioral/strategy/) — make a family of algorithms interchangeable
 - [ ] Template Method — define an algorithm skeleton and defer steps to subclasses
 - [ ] Visitor — separate operations from the objects they operate on
 
