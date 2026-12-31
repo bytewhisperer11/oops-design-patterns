@@ -40,7 +40,7 @@ flowchart TD
     DP["GoF Design Patterns (23)"]
     DP --> C["Creational (5/5) - Object creation"]
     DP --> S["Structural (1/7) - Object composition"]
-    DP --> B["Behavioral (1/11) - Object communication"]
+    DP --> B["Behavioral (2/11) - Object communication"]
 
     C --> C1["Abstract Factory (done)"]
     C --> C2["Builder (done)"]
@@ -50,7 +50,8 @@ flowchart TD
 
     S --> S1["Adapter (done)"]
 
-    B --> B1["Strategy (done)"]
+    B --> B1["Observer (done)"]
+    B --> B2["Strategy (done)"]
 ```
 
 ### Creational (Object Creation)
@@ -76,7 +77,7 @@ flowchart TD
 - [ ] Iterator — traverse a collection without exposing its internals
 - [ ] Mediator — centralize complex communication between objects
 - [ ] Memento — capture and restore an object's internal state
-- [ ] Observer — notify dependents automatically when state changes
+- [x] [Observer](patterns/behavioral/observer/) — notify dependents automatically when state changes
 - [ ] State — alter behavior when internal state changes
 - [x] [Strategy](patterns/behavioral/strategy/) — make a family of algorithms interchangeable
 - [ ] Template Method — define an algorithm skeleton and defer steps to subclasses

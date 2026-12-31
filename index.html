@@ -1103,6 +1103,80 @@ export function checkout(processor: PaymentProcessor, total: number): string {
 }`
     },
     {
+        id: "observer",
+        name: "Observer",
+        category: "Behavioral",
+        summary: "Define a one-to-many dependency so registered subscribers are notified automatically when state changes.",
+        readme: "patterns/behavioral/observer/README.md",
+        source: "patterns/behavioral/observer/observer.ts",
+        problem: "One producer generates events (order updates, releases) that many consumers care about, and hardcoding calls to each consumer creates tight coupling.",
+        solution: "Expose subscribe(), unsubscribe(), and notify() on EventChannel<T> so concrete observers register dynamically behind a shared Observer<T> interface.",
+        useWhen: [
+            "A state change in one object should broadcast to multiple decoupled listeners.",
+            "Subscribers need to attach and detach dynamically at runtime."
+        ],
+        avoidWhen: [
+            "Strict notification ordering matters and implicit fan-out obscures debugging.",
+            "Long-lived subjects retain forgotten listeners (memory leak risk)."
+        ],
+        interview: "Contrast classic Observer (subject knows observers directly) with Pub/Sub (messages flow through a broker/event bus), and mention unsubscribing to prevent leaks.",
+        code: `export interface Observer<T> {
+  update(event: T): void;
+}
+
+export class EventChannel<T> {
+  private readonly observers: Set<Observer<T>>;
+
+  constructor() {
+    this.observers = new Set<Observer<T>>();
+  }
+
+  subscribe(observer: Observer<T>): void {
+    this.observers.add(observer);
+  }
+
+  unsubscribe(observer: Observer<T>): void {
+    this.observers.delete(observer);
+  }
+
+  notify(event: T): void {
+    for (const observer of this.observers) {
+      observer.update(event);
+    }
+  }
+
+  subscriberCount(): number {
+    return this.observers.size;
+  }
+}
+
+export class EmailSubscriber implements Observer<string> {
+  readonly address: string;
+  readonly received: string[] = [];
+
+  constructor(address: string) {
+    this.address = address;
+  }
+
+  update(event: string): void {
+    this.received.push(\`Email to \${this.address}: \${event}\`);
+  }
+}
+
+export class SlackSubscriber implements Observer<string> {
+  readonly channel: string;
+  readonly received: string[] = [];
+
+  constructor(channel: string) {
+    this.channel = channel;
+  }
+
+  update(event: string): void {
+    this.received.push(\`Slack \${this.channel}: \${event}\`);
+  }
+}`
+    },
+    {
         id: "strategy",
         name: "Strategy",
         category: "Behavioral",
@@ -1162,6 +1236,13 @@ const CATEGORIES = ["Creational", "Structural", "Behavioral"];
 const singletonState = {
     settings: new Map([["env", "production"]]),
     lastCaller: "Caller A"
+};
+
+const observerState = {
+    emailSub: true,
+    slackSub: true,
+    emailLog: [],
+    slackLog: []
 };
 
 const prototypeState = {
@@ -1667,6 +1748,74 @@ const ANIMATIONS = {
             tokens: [{ text: "Zero changes to client or legacy library", highlight: true }]
         }
     ],
+    "observer": [
+        {
+            label: "Subscribe",
+            title: "Subscribers register with EventChannel",
+            sub: "channel.subscribe(emailSub); channel.subscribe(slackSub)",
+            nodes: [
+                { role: "Subject", name: "EventChannel", body: "observers: { email, slack }", state: "active" },
+                { role: "Observer 1", name: "EmailSubscriber", body: "subscribed", state: "seen" },
+                { role: "Observer 2", name: "SlackSubscriber", body: "subscribed", state: "seen" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "2 active subscribers", highlight: true }]
+        },
+        {
+            label: "Publish event",
+            title: "Publisher calls channel.notify(event)",
+            sub: "channel.notify(\"v2.0 released\")",
+            nodes: [
+                { role: "Subject", name: "EventChannel", body: "broadcasting \"v2.0 released\"", state: "active" },
+                { role: "Observer 1", name: "EmailSubscriber", body: "receiving...", state: "idle" },
+                { role: "Observer 2", name: "SlackSubscriber", body: "receiving...", state: "idle" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "Broadcasting to all registered observers" }]
+        },
+        {
+            label: "Fan-out",
+            title: "Both subscribers react independently",
+            sub: "observer.update(\"v2.0 released\")",
+            nodes: [
+                { role: "Subject", name: "EventChannel", body: "notify complete", state: "seen" },
+                { role: "Observer 1", name: "EmailSubscriber", body: "Email sent", state: "active" },
+                { role: "Observer 2", name: "SlackSubscriber", body: "Slack posted", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [
+                { text: "Email to team@example.com: v2.0 released", highlight: true },
+                { text: "Slack #releases: v2.0 released", highlight: true }
+            ]
+        },
+        {
+            label: "Unsubscribe",
+            title: "SlackSubscriber leaves dynamically at runtime",
+            sub: "channel.unsubscribe(slackSub)",
+            nodes: [
+                { role: "Subject", name: "EventChannel", body: "observers: { email }", state: "active" },
+                { role: "Observer 1", name: "EmailSubscriber", body: "still subscribed", state: "seen" },
+                { role: "Observer 2", name: "SlackSubscriber", body: "unsubscribed", state: "idle" }
+            ],
+            arrows: ["seen", "idle"],
+            tokens: [{ text: "1 active subscriber remaining" }]
+        },
+        {
+            label: "Next event",
+            title: "Only active subscribers receive the next event",
+            sub: "channel.notify(\"hotfix v2.0.1\")",
+            nodes: [
+                { role: "Subject", name: "EventChannel", body: "notifies email only", state: "seen" },
+                { role: "Observer 1", name: "EmailSubscriber", body: "received hotfix", state: "active" },
+                { role: "Observer 2", name: "SlackSubscriber", body: "not notified", state: "idle" }
+            ],
+            arrows: ["active", "idle"],
+            tokens: [
+                { text: "Email to team@example.com: hotfix v2.0.1", highlight: true },
+                { text: "Slack skipped" }
+            ]
+        }
+    ],
     "strategy": [
         {
             label: "Context setup",
@@ -1840,6 +1989,7 @@ function mountLab(id, container) {
     if (id === "prototype") return mountPrototypeLab(container);
     if (id === "singleton") return mountSingletonLab(container);
     if (id === "adapter") return mountAdapterLab(container);
+    if (id === "observer") return mountObserverLab(container);
     if (id === "strategy") return mountStrategyLab(container);
 }
 
@@ -2308,6 +2458,79 @@ function mountStrategyLab(container) {
 
     container.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", update));
     update();
+}
+
+function mountObserverLab(container) {
+    const render = () => {
+        const count = (observerState.emailSub ? 1 : 0) + (observerState.slackSub ? 1 : 0);
+        container.innerHTML = `
+            <div class="lab">
+                <div class="controls">
+                    <div class="field-row">
+                        <label class="check-inline">
+                            <input id="ob-email" type="checkbox" ${observerState.emailSub ? "checked" : ""}>
+                            EmailSubscriber (team@example.com)
+                        </label>
+                        <label class="check-inline">
+                            <input id="ob-slack" type="checkbox" ${observerState.slackSub ? "checked" : ""}>
+                            SlackSubscriber (#releases)
+                        </label>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="ob-event">Event Message</label>
+                            <input id="ob-event" type="text" value="v2.0 released">
+                        </div>
+                        <button type="button" class="btn" id="ob-notify-btn">Notify (${count})</button>
+                        <button type="button" class="btn-ghost" id="ob-clear-btn">Clear Logs</button>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h4>EmailSubscriber Log</h4>
+                        <div class="output-box">${observerState.emailLog.length ? escapeHtml(observerState.emailLog.join("\n")) : "No events received yet."}</div>
+                    </div>
+                    <div class="card">
+                        <h4>SlackSubscriber Log</h4>
+                        <div class="output-box">${observerState.slackLog.length ? escapeHtml(observerState.slackLog.join("\n")) : "No events received yet."}</div>
+                    </div>
+                </div>
+                <div class="trace">
+                    <div class="trace-title">Subscription State</div>
+                    <ol>
+                        <li>channel.subscriberCount(): ${count}</li>
+                        <li>Active: ${count ? [observerState.emailSub ? "EmailSubscriber" : null, observerState.slackSub ? "SlackSubscriber" : null].filter(Boolean).join(", ") : "none"}</li>
+                    </ol>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("ob-email").addEventListener("change", (e) => {
+            observerState.emailSub = e.target.checked;
+            render();
+        });
+        document.getElementById("ob-slack").addEventListener("change", (e) => {
+            observerState.slackSub = e.target.checked;
+            render();
+        });
+        document.getElementById("ob-notify-btn").addEventListener("click", () => {
+            const msg = document.getElementById("ob-event").value.trim() || "(empty event)";
+            if (observerState.emailSub) {
+                observerState.emailLog.push(`Email to team@example.com: ${msg}`);
+            }
+            if (observerState.slackSub) {
+                observerState.slackLog.push(`Slack #releases: ${msg}`);
+            }
+            render();
+        });
+        document.getElementById("ob-clear-btn").addEventListener("click", () => {
+            observerState.emailLog = [];
+            observerState.slackLog = [];
+            render();
+        });
+    };
+
+    render();
 }
 
 window.addEventListener("hashchange", () => {
