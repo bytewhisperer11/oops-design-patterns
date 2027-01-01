@@ -1103,6 +1103,96 @@ export function checkout(processor: PaymentProcessor, total: number): string {
 }`
     },
     {
+        id: "bridge",
+        name: "Bridge",
+        category: "Structural",
+        summary: "Split abstraction and implementation into independent hierarchies connected by composition.",
+        readme: "patterns/structural/bridge/README.md",
+        source: "patterns/structural/bridge/bridge.ts",
+        problem: "Combining two dimensions (remote types x target devices) with inheritance leads to M x N subclasses and duplicated control logic.",
+        solution: "Have RemoteControl hold a Device reference (the bridge) and delegate primitive power/volume calls so remotes and devices extend independently.",
+        useWhen: [
+            "A class varies along two orthogonal dimensions (e.g., abstractions x platforms).",
+            "You want to swap or extend implementations without touching high-level abstractions."
+        ],
+        avoidWhen: [
+            "Only one implementation exists and no second axis of variation is expected."
+        ],
+        interview: "Contrast Bridge (designed up front to separate two independent hierarchies) with Adapter (reconciles incompatible interfaces after the fact).",
+        code: `export interface Device {
+  readonly name: string;
+  isPowered(): boolean;
+  powerOn(): void;
+  powerOff(): void;
+  getVolume(): number;
+  setVolume(percent: number): void;
+}
+
+export class TvDevice implements Device {
+  readonly name = "TV";
+  private powered = false;
+  private volume = 25;
+
+  isPowered(): boolean { return this.powered; }
+  powerOn(): void { this.powered = true; }
+  powerOff(): void { this.powered = false; }
+  getVolume(): number { return this.volume; }
+  setVolume(percent: number): void {
+    this.volume = Math.max(0, Math.min(100, percent));
+  }
+}
+
+export class SpeakerDevice implements Device {
+  readonly name = "Smart Speaker";
+  private powered = true;
+  private volume = 40;
+
+  isPowered(): boolean { return this.powered; }
+  powerOn(): void { this.powered = true; }
+  powerOff(): void { this.powered = false; }
+  getVolume(): number { return this.volume; }
+  setVolume(percent: number): void {
+    this.volume = Math.max(0, Math.min(100, percent));
+  }
+}
+
+export class RemoteControl {
+  protected readonly device: Device;
+
+  constructor(device: Device) {
+    this.device = device;
+  }
+
+  togglePower(): string {
+    if (this.device.isPowered()) {
+      this.device.powerOff();
+      return \`\${this.device.name}: powered OFF\`;
+    }
+    this.device.powerOn();
+    return \`\${this.device.name}: powered ON\`;
+  }
+
+  volumeUp(step = 10): string {
+    const next = Math.min(100, this.device.getVolume() + step);
+    this.device.setVolume(next);
+    return \`\${this.device.name}: volume set to \${this.device.getVolume()}%\`;
+  }
+
+  volumeDown(step = 10): string {
+    const next = Math.max(0, this.device.getVolume() - step);
+    this.device.setVolume(next);
+    return \`\${this.device.name}: volume set to \${this.device.getVolume()}%\`;
+  }
+}
+
+export class SmartRemote extends RemoteControl {
+  mute(): string {
+    this.device.setVolume(0);
+    return \`\${this.device.name}: muted (0%)\`;
+  }
+}`
+    },
+    {
         id: "observer",
         name: "Observer",
         category: "Behavioral",
@@ -1243,6 +1333,12 @@ const observerState = {
     slackSub: true,
     emailLog: [],
     slackLog: []
+};
+
+const bridgeState = {
+    tv: { powered: false, volume: 25 },
+    speaker: { powered: true, volume: 40 },
+    lastAction: "Ready — pick a remote and device"
 };
 
 const prototypeState = {
@@ -1748,6 +1844,56 @@ const ANIMATIONS = {
             tokens: [{ text: "Zero changes to client or legacy library", highlight: true }]
         }
     ],
+    "bridge": [
+        {
+            label: "Bridge link",
+            title: "Abstraction holds a reference to Device",
+            sub: "new SmartRemote(new TvDevice())",
+            nodes: [
+                { role: "Refined Abstraction", name: "SmartRemote", body: "extends RemoteControl", state: "active" },
+                { role: "Implementor", name: "Device", body: "powerOn(), setVolume()", state: "seen" },
+                { role: "Concrete Impl", name: "TvDevice", body: "powered: false, vol: 25%", state: "seen" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "Composition replaces M x N subclasses", highlight: true }]
+        },
+        {
+            label: "Delegate call",
+            title: "Remote delegates high-level command to Device",
+            sub: "remote.togglePower() -> device.powerOn()",
+            nodes: [
+                { role: "Refined Abstraction", name: "SmartRemote", body: "togglePower()", state: "seen" },
+                { role: "Implementor", name: "Device", body: "powerOn()", state: "active" },
+                { role: "Concrete Impl", name: "TvDevice", body: "powered: true, vol: 25%", state: "active" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "TV: powered ON", highlight: true }]
+        },
+        {
+            label: "Swap device",
+            title: "Same remote works with SpeakerDevice",
+            sub: "new SmartRemote(new SpeakerDevice()).mute()",
+            nodes: [
+                { role: "Refined Abstraction", name: "SmartRemote", body: "mute() -> setVolume(0)", state: "active" },
+                { role: "Implementor", name: "Device", body: "setVolume(0)", state: "seen" },
+                { role: "Concrete Impl", name: "SpeakerDevice", body: "powered: true, vol: 0%", state: "active" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "Smart Speaker: muted (0%)", highlight: true }]
+        },
+        {
+            label: "Independent axes",
+            title: "Both hierarchies grow without coupling",
+            sub: "M remotes + N devices instead of M x N subclasses",
+            nodes: [
+                { role: "Abstraction Axis", name: "RemoteControl / SmartRemote", body: "adds features", state: "active" },
+                { role: "Bridge", name: "device: Device", body: "stable contract", state: "seen" },
+                { role: "Impl Axis", name: "TvDevice / SpeakerDevice", body: "adds platforms", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "2 remotes + 2 devices = 4 combinations", highlight: true }]
+        }
+    ],
     "observer": [
         {
             label: "Subscribe",
@@ -1989,6 +2135,7 @@ function mountLab(id, container) {
     if (id === "prototype") return mountPrototypeLab(container);
     if (id === "singleton") return mountSingletonLab(container);
     if (id === "adapter") return mountAdapterLab(container);
+    if (id === "bridge") return mountBridgeLab(container);
     if (id === "observer") return mountObserverLab(container);
     if (id === "strategy") return mountStrategyLab(container);
 }
@@ -2458,6 +2605,99 @@ function mountStrategyLab(container) {
 
     container.querySelectorAll("input, select").forEach((el) => el.addEventListener("input", update));
     update();
+}
+
+function mountBridgeLab(container) {
+    let remoteType = "smart";
+    let deviceKey = "tv";
+
+    const render = () => {
+        const dev = bridgeState[deviceKey];
+        const devLabel = deviceKey === "tv" ? "TV" : "Smart Speaker";
+        const remoteLabel = remoteType === "smart" ? "SmartRemote" : "RemoteControl";
+        const deviceClass = deviceKey === "tv" ? "TvDevice" : "SpeakerDevice";
+
+        container.innerHTML = `
+            <div class="lab">
+                <div class="controls">
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="br-remote">Abstraction (Remote)</label>
+                            <select id="br-remote">
+                                <option value="basic" ${remoteType === "basic" ? "selected" : ""}>RemoteControl (Basic)</option>
+                                <option value="smart" ${remoteType === "smart" ? "selected" : ""}>SmartRemote (+ Mute)</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="br-device">Implementor (Device)</label>
+                            <select id="br-device">
+                                <option value="tv" ${deviceKey === "tv" ? "selected" : ""}>TvDevice</option>
+                                <option value="speaker" ${deviceKey === "speaker" ? "selected" : ""}>SpeakerDevice</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field-row">
+                        <button type="button" class="btn" id="br-power-btn">Toggle Power</button>
+                        <button type="button" class="btn-ghost" id="br-vol-down-btn">Volume -10%</button>
+                        <button type="button" class="btn-ghost" id="br-vol-up-btn">Volume +10%</button>
+                        ${remoteType === "smart" ? '<button type="button" class="btn-ghost" id="br-mute-btn">Mute (0%)</button>' : ""}
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h4>TV State (TvDevice)</h4>
+                        <div class="output-box">Power: ${bridgeState.tv.powered ? "ON" : "OFF"}\nVolume: ${bridgeState.tv.volume}%</div>
+                    </div>
+                    <div class="card">
+                        <h4>Speaker State (SpeakerDevice)</h4>
+                        <div class="output-box">Power: ${bridgeState.speaker.powered ? "ON" : "OFF"}\nVolume: ${bridgeState.speaker.volume}%</div>
+                    </div>
+                </div>
+                <div class="trace">
+                    <div class="trace-title">Bridge Binding</div>
+                    <ol>
+                        <li>new ${remoteLabel}(new ${deviceClass}())</li>
+                        <li>${escapeHtml(devLabel)} -&gt; Power: ${dev.powered ? "ON" : "OFF"}, Volume: ${dev.volume}%</li>
+                    </ol>
+                </div>
+                <div class="output-box">${escapeHtml(bridgeState.lastAction)}</div>
+            </div>
+        `;
+
+        document.getElementById("br-remote").addEventListener("change", (e) => {
+            remoteType = e.target.value;
+            render();
+        });
+        document.getElementById("br-device").addEventListener("change", (e) => {
+            deviceKey = e.target.value;
+            render();
+        });
+        document.getElementById("br-power-btn").addEventListener("click", () => {
+            dev.powered = !dev.powered;
+            bridgeState.lastAction = `${remoteLabel}.togglePower() -> ${devLabel}: powered ${dev.powered ? "ON" : "OFF"}`;
+            render();
+        });
+        document.getElementById("br-vol-down-btn").addEventListener("click", () => {
+            dev.volume = Math.max(0, dev.volume - 10);
+            bridgeState.lastAction = `${remoteLabel}.volumeDown() -> ${devLabel}: volume set to ${dev.volume}%`;
+            render();
+        });
+        document.getElementById("br-vol-up-btn").addEventListener("click", () => {
+            dev.volume = Math.min(100, dev.volume + 10);
+            bridgeState.lastAction = `${remoteLabel}.volumeUp() -> ${devLabel}: volume set to ${dev.volume}%`;
+            render();
+        });
+        const muteBtn = document.getElementById("br-mute-btn");
+        if (muteBtn) {
+            muteBtn.addEventListener("click", () => {
+                dev.volume = 0;
+                bridgeState.lastAction = `SmartRemote.mute() -> ${devLabel}: muted (0%)`;
+                render();
+            });
+        }
+    };
+
+    render();
 }
 
 function mountObserverLab(container) {
