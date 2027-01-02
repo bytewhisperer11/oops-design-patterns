@@ -1193,6 +1193,81 @@ export class SmartRemote extends RemoteControl {
 }`
     },
     {
+        id: "composite",
+        name: "Composite",
+        category: "Structural",
+        summary: "Compose objects into tree structures so clients treat individual leaves and nested containers uniformly.",
+        readme: "patterns/structural/composite/README.md",
+        source: "patterns/structural/composite/composite.ts",
+        problem: "Calculating totals or rendering nested folders and files forces instanceof checks and duplicated recursion in client code.",
+        solution: "Give FileItem (leaf) and Folder (composite) a shared FileSystemNode interface so Folder.getSize() sums children recursively without callers branching on node type.",
+        useWhen: [
+            "Your data forms a part-whole tree (file systems, UI trees, menus, org charts).",
+            "Clients should call the same operation on a single leaf or an entire subtree."
+        ],
+        avoidWhen: [
+            "Leaves and containers share too little behavior for a clean common interface."
+        ],
+        interview: "Discuss placing add()/remove() on Composite (type safety) vs Component (transparency), and contrast Composite (many children, tree aggregation) with Decorator (one wrapped child, added behavior).",
+        code: `export interface FileSystemNode {
+  readonly name: string;
+  getSize(): number;
+  describe(indent?: string): string;
+}
+
+export class FileItem implements FileSystemNode {
+  readonly name: string;
+  private readonly sizeKb: number;
+
+  constructor(name: string, sizeKb: number) {
+    if (sizeKb < 0) {
+      throw new RangeError("File size cannot be negative");
+    }
+    this.name = name;
+    this.sizeKb = sizeKb;
+  }
+
+  getSize(): number {
+    return this.sizeKb;
+  }
+
+  describe(indent = ""): string {
+    return \`\${indent}\${this.name} (\${this.sizeKb} KB)\`;
+  }
+}
+
+export class Folder implements FileSystemNode {
+  readonly name: string;
+  private readonly children: FileSystemNode[] = [];
+
+  constructor(name: string) {
+    this.name = name;
+  }
+
+  add(node: FileSystemNode): void {
+    this.children.push(node);
+  }
+
+  remove(node: FileSystemNode): void {
+    const index = this.children.indexOf(node);
+    if (index !== -1) {
+      this.children.splice(index, 1);
+    }
+  }
+
+  getSize(): number {
+    return this.children.reduce((total, child) => total + child.getSize(), 0);
+  }
+
+  describe(indent = ""): string {
+    const header = \`\${indent}\${this.name}/ (\${this.getSize()} KB)\`;
+    if (this.children.length === 0) return header;
+    const lines = this.children.map((child) => child.describe(\`\${indent}  \`));
+    return \`\${header}\\n\${lines.join("\\n")}\`;
+  }
+}`
+    },
+    {
         id: "observer",
         name: "Observer",
         category: "Behavioral",
@@ -1339,6 +1414,13 @@ const bridgeState = {
     tv: { powered: false, volume: 25 },
     speaker: { powered: true, volume: 40 },
     lastAction: "Ready — pick a remote and device"
+};
+
+const compositeState = {
+    includeReadme: true,
+    includeAssets: true,
+    extraKb: 120,
+    target: "root"
 };
 
 const prototypeState = {
@@ -1894,6 +1976,56 @@ const ANIMATIONS = {
             tokens: [{ text: "2 remotes + 2 devices = 4 combinations", highlight: true }]
         }
     ],
+    "composite": [
+        {
+            label: "Create leaves",
+            title: "Leaf FileItems implement FileSystemNode",
+            sub: "new FileItem(\"README.md\", 12); new FileItem(\"logo.png\", 85)",
+            nodes: [
+                { role: "Component", name: "FileSystemNode", body: "getSize(): number", state: "seen" },
+                { role: "Leaf 1", name: "README.md", body: "getSize() -> 12 KB", state: "active" },
+                { role: "Leaf 2", name: "logo.png", body: "getSize() -> 85 KB", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "Leaves return their own size directly", highlight: true }]
+        },
+        {
+            label: "Nest folders",
+            title: "Folder composites hold files and child folders",
+            sub: "assets.add(logo); root.add(readme); root.add(assets)",
+            nodes: [
+                { role: "Composite (Root)", name: "root/", body: "[README.md, assets/]", state: "active" },
+                { role: "Composite (Child)", name: "assets/", body: "[logo.png]", state: "active" },
+                { role: "Leaf", name: "logo.png", body: "85 KB", state: "seen" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "Part-whole tree built from one interface", highlight: true }]
+        },
+        {
+            label: "Uniform call",
+            title: "Client calls root.getSize() without type checks",
+            sub: "root.getSize() -> 12 + assets.getSize()",
+            nodes: [
+                { role: "Client", name: "calculateTotal()", body: "node.getSize()", state: "active" },
+                { role: "Composite (Root)", name: "root/", body: "sums 12 + 85", state: "active" },
+                { role: "Composite (Child)", name: "assets/", body: "returns 85 KB", state: "seen" }
+            ],
+            arrows: ["active", "active"],
+            tokens: [{ text: "Total: 97 KB", highlight: true }]
+        },
+        {
+            label: "Same contract",
+            title: "Single leaf and entire subtree behave identically",
+            sub: "readme.getSize() === 12; root.getSize() === 97",
+            nodes: [
+                { role: "Leaf Call", name: "readme.getSize()", body: "12 KB", state: "active" },
+                { role: "Interface", name: "FileSystemNode", body: "uniform contract", state: "seen" },
+                { role: "Tree Call", name: "root.getSize()", body: "97 KB", state: "active" }
+            ],
+            arrows: ["seen", "seen"],
+            tokens: [{ text: "Zero instanceof checks in client code", highlight: true }]
+        }
+    ],
     "observer": [
         {
             label: "Subscribe",
@@ -2136,6 +2268,7 @@ function mountLab(id, container) {
     if (id === "singleton") return mountSingletonLab(container);
     if (id === "adapter") return mountAdapterLab(container);
     if (id === "bridge") return mountBridgeLab(container);
+    if (id === "composite") return mountCompositeLab(container);
     if (id === "observer") return mountObserverLab(container);
     if (id === "strategy") return mountStrategyLab(container);
 }
@@ -2695,6 +2828,110 @@ function mountBridgeLab(container) {
                 render();
             });
         }
+    };
+
+    render();
+}
+
+function mountCompositeLab(container) {
+    const render = () => {
+        const extra = Number.isFinite(compositeState.extraKb) && compositeState.extraKb >= 0 ? compositeState.extraKb : 0;
+        const assetsChildren = [
+            { name: "logo.png", size: 85 },
+            { name: "banner.svg", size: extra }
+        ];
+        const assetsSize = compositeState.includeAssets
+            ? assetsChildren.reduce((sum, item) => sum + item.size, 0)
+            : 0;
+        const readmeSize = compositeState.includeReadme ? 12 : 0;
+        const rootSize = readmeSize + assetsSize;
+
+        const treeLines = [`root/ (${rootSize} KB)`];
+        if (compositeState.includeReadme) {
+            treeLines.push(`  README.md (${readmeSize} KB)`);
+        }
+        if (compositeState.includeAssets) {
+            treeLines.push(`  assets/ (${assetsSize} KB)`);
+            treeLines.push(`    logo.png (85 KB)`);
+            treeLines.push(`    banner.svg (${extra} KB)`);
+        }
+
+        const inspectedSize = compositeState.target === "root"
+            ? rootSize
+            : compositeState.target === "assets"
+                ? (compositeState.includeAssets ? assetsSize : 0)
+                : (compositeState.includeReadme ? 12 : 0);
+        const inspectedLabel = compositeState.target === "root"
+            ? "root (Folder)"
+            : compositeState.target === "assets"
+                ? "assets (Folder)"
+                : "readme (FileItem)";
+
+        container.innerHTML = `
+            <div class="lab">
+                <div class="controls">
+                    <div class="field-row">
+                        <label class="check-inline">
+                            <input id="co-readme" type="checkbox" ${compositeState.includeReadme ? "checked" : ""}>
+                            Include README.md (12 KB)
+                        </label>
+                        <label class="check-inline">
+                            <input id="co-assets" type="checkbox" ${compositeState.includeAssets ? "checked" : ""}>
+                            Include assets/ folder
+                        </label>
+                    </div>
+                    <div class="field-row">
+                        <div class="field">
+                            <label for="co-extra">banner.svg Size (KB)</label>
+                            <input id="co-extra" type="number" min="0" step="10" value="${extra}">
+                        </div>
+                        <div class="field">
+                            <label for="co-target">Inspect FileSystemNode</label>
+                            <select id="co-target">
+                                <option value="root" ${compositeState.target === "root" ? "selected" : ""}>root (Composite)</option>
+                                <option value="assets" ${compositeState.target === "assets" ? "selected" : ""}>assets (Nested Composite)</option>
+                                <option value="readme" ${compositeState.target === "readme" ? "selected" : ""}>README.md (Leaf)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="card">
+                        <h4>Tree Output (describe())</h4>
+                        <div class="output-box">${escapeHtml(treeLines.join("\n"))}</div>
+                    </div>
+                    <div class="card">
+                        <h4>Uniform node.getSize()</h4>
+                        <div class="output-box">${escapeHtml(inspectedLabel)}\ngetSize() -> ${inspectedSize} KB</div>
+                    </div>
+                </div>
+                <div class="trace">
+                    <div class="trace-title">Recursive Aggregation</div>
+                    <ol>
+                        <li>root.getSize() = README.md (${readmeSize} KB) + assets/ (${assetsSize} KB) = ${rootSize} KB</li>
+                        <li>Client calls node.getSize() identically on both FileItem and Folder</li>
+                    </ol>
+                </div>
+            </div>
+        `;
+
+        document.getElementById("co-readme").addEventListener("change", (e) => {
+            compositeState.includeReadme = e.target.checked;
+            render();
+        });
+        document.getElementById("co-assets").addEventListener("change", (e) => {
+            compositeState.includeAssets = e.target.checked;
+            render();
+        });
+        document.getElementById("co-extra").addEventListener("input", (e) => {
+            const val = Number(e.target.value);
+            compositeState.extraKb = Number.isFinite(val) && val >= 0 ? val : 0;
+            render();
+        });
+        document.getElementById("co-target").addEventListener("change", (e) => {
+            compositeState.target = e.target.value;
+            render();
+        });
     };
 
     render();

@@ -39,7 +39,7 @@ Start with [prerequisites/README.md](prerequisites/) for the recommended reading
 flowchart TD
     DP["GoF Design Patterns (23)"]
     DP --> C["Creational (5/5) - Object creation"]
-    DP --> S["Structural (2/7) - Object composition"]
+    DP --> S["Structural (3/7) - Object composition"]
     DP --> B["Behavioral (2/11) - Object communication"]
 
     C --> C1["Abstract Factory"]
@@ -50,6 +50,7 @@ flowchart TD
 
     S --> S1["Adapter"]
     S --> S2["Bridge"]
+    S --> S3["Composite"]
 
     B --> B1["Observer"]
     B --> B2["Strategy"]
@@ -65,7 +66,7 @@ flowchart TD
 ### Structural (Object Composition)
 - [x] [Adapter](patterns/structural/adapter/) — make incompatible interfaces work together
 - [x] [Bridge](patterns/structural/bridge/) — decouple abstraction from implementation
-- [ ] Composite — compose objects into tree structures
+- [x] [Composite](patterns/structural/composite/) — compose objects into tree structures
 - [ ] Decorator — attach responsibilities to objects dynamically
 - [ ] Facade — provide a simplified interface to a complex subsystem
 - [ ] Flyweight — share fine-grained objects efficiently
